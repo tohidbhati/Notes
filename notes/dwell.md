@@ -33,22 +33,8 @@ This is a design specification. The reference schema illustrates the data model.
 ## 02  One application, three work areas
 
 Build a modular monolith. Each module owns its writes, while one Laravel application handles authentication, authorization and transactions. A shared React interface adapts to desktop and mobile.
+<img width="556" height="704" alt="Untitled Diagram" src="https://github.com/user-attachments/assets/72044213-451d-49fa-b641-e480ec20501a" />
 
-```mermaid
-flowchart TD
- A["Platform staff at /platform"] --> D["React and Laravel API"]
- B["Customer team at /app"] --> D
- C["Residents and staff at /portal"] --> D
- D --> E["Identity and access"]
- D --> F["Subscriptions and support"]
- D --> G["Property operations"]
- E --> H["MySQL"]
- F --> H
- G --> H
- H --> I["Outbox dispatcher"]
- I --> J["Redis queues"]
- J --> K["Workers and external providers"]
-```
 
 ### Where each responsibility lives
 
