@@ -1024,3 +1024,49 @@ Record the owner, date and evidence for each check. Resolve any gaps in isolatio
 > A landlord completes signup, leasing, billing and a repair with both companies isolated. The team can restore data and roll back a release.
 
 References · [RDS restore](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/managing-backup-restore.html) · [Object versions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) · [Queue workers](https://laravel.com/docs/13.x/queues)
+
+
+
+I've created the **complete Step 5 UI source code** using React, TypeScript and CSS, with separate code files for each screen.
+
+## 1. Download the code
+
+| File | Purpose |
+|---|---|
+| Keynest-Auth-UI.zip[Keynest-Auth-UI.zip](sandbox:/Users/fahidkhan/Documents/Codex/2026-12-15/new-chat/outputs/Keynest-Auth-UI.zip) | Complete runnable source code |
+| Keynest-Step-by-Step.md[Keynest-Step-by-Step.md](sandbox:/Users/fahidkhan/Documents/Codex/2026-12-15/new-chat/outputs/Keynest-Step-by-Step.md) | Step-by-step instructions with actual code |
+| Keynest-Preview\.html[Keynest-Preview.html](sandbox:/Users/fahidkhan/Documents/Codex/2026-12-15/new-chat/outputs/Keynest-Preview.html) | Interactive preview without installation |
+
+## 2. Implemented screens
+
+- Login
+- Forgot password and reset password
+- Personal registration
+- Business information
+- Workspace creation
+- Subscription selection
+- Email verification
+- Welcome screen
+- Dashboard preview
+- Light and dark modes
+- Responsive layouts
+
+## 3. How to run the project
+
+Extract the ZIP, open the `keynest` folder in your preferred editor and run the following commands using Node.js 24.15 or later in the 24.x series.
+
+```bash
+npm install
+npm run dev
+```
+
+## 4. Demo login
+
+| Field | Value |
+|---|---|
+| Email | `asha@example.com` |
+| Password | `Sunrise27!` |
+
+**Testing:** All nine automated tests passed. Visual browser verification remains pending.
+
+I used **Keynest** as a temporary project name. Authentication, Google login, verification and subscriptions are simulated for UI development. Laravel integration instructions are included in the guide.
