@@ -1311,16 +1311,33 @@ GROUP BY
 
 ---
 
-# 31. Window Functions
-
-Window functions perform calculations across related rows without combining them into a single grouped row.
-
-They are important for advanced data analytics.
-
+# Window Functions
+ 
+Window functions perform calculations across related rows without combining them into a single grouped row. They are important for advanced data analytics.
+ 
+**General syntax**
+ 
+```sql
+function_name() OVER (
+    PARTITION BY column_name     -- optional: splits rows into groups
+    ORDER BY column_name         -- order of rows inside each group
+    ROWS BETWEEN ... AND ...     -- optional: window frame
+)
+```
+ 
+**Sample table used in the examples: `students`**
+ 
+| name  | class | marks |
+|-------|-------|-------|
+| Asha  | A     | 95    |
+| Ravi  | A     | 90    |
+| Meena | B     | 90    |
+| John  | B     | 85    |
+ 
 ## 31.1 ROW_NUMBER()
-
+ 
 Assigns a unique sequential number to each row within a window.
-
+ 
 ```sql
 SELECT
     name,
@@ -1330,11 +1347,13 @@ SELECT
     ) AS row_num
 FROM students;
 ```
-
+ 
+Tied rows still get different numbers. Their order is not guaranteed unless you add a tie-breaker, such as `ORDER BY marks DESC, name`.
+ 
 ## 31.2 RANK()
-
+ 
 Assigns ranks, leaving gaps when values are tied.
-
+ 
 ```sql
 SELECT
     name,
@@ -1344,9 +1363,152 @@ SELECT
     ) AS student_rank
 FROM students;
 ```
-
+ 
 ## 31.3 DENSE_RANK()
-
+ 
 Assigns ranks without gaps.
-
+ 
+```sql
+SELECT
+    name,
+    marks,
+    DENSE_RANK() OVER (
+        ORDER BY marks DESC
+    ) AS dense_student_rank
+FROM students;
 ```
+ 
+**Comparison of the three functions**
+ 
+| name  | marks | ROW_NUMBER | RANK | DENSE_RANK |
+|-------|-------|------------|------|------------|
+| Asha  | 95    | 1          | 1    | 1          |
+| Ravi  | 90    | 2          | 2    | 2          |
+| Meena | 90    | 3          | 2    | 2          |
+| John  | 85    | 4          | 4    | 3          |
+ 
+## 31.4 PARTITION BY
+ 
+Restarts the calculation for each group. Here, students are ranked within their own class.
+ 
+```sql
+SELECT
+    name,
+    class,
+    marks,
+    RANK() OVER (
+        PARTITION BY class
+        ORDER BY marks DESC
+    ) AS class_rank
+FROM students;
+```
+ 
+## 31.5 NTILE()
+ 
+Divides ordered rows into a given number of buckets of nearly equal size.
+ 
+```sql
+SELECT
+    name,
+    marks,
+    NTILE(2) OVER (
+        ORDER BY marks DESC
+    ) AS half
+FROM students;
+```
+ 
+## 31.6 LAG() and LEAD()
+ 
+`LAG()` reads a value from a previous row. `LEAD()` reads a value from a following row. Both return `NULL` when no such row exists.
+ 
+```sql
+SELECT
+    name,
+    marks,
+    LAG(marks)  OVER (ORDER BY marks DESC, name) AS previous_marks,
+    LEAD(marks) OVER (ORDER BY marks DESC, name) AS next_marks
+FROM students;
+```
+ 
+## 31.7 Aggregate Window Functions
+ 
+`SUM()`, `AVG()`, `COUNT()`, `MIN()` and `MAX()` can also be used with `OVER()`. Every row is kept.
+ 
+```sql
+SELECT
+    name,
+    class,
+    marks,
+    AVG(marks) OVER (PARTITION BY class) AS class_average,
+    MAX(marks) OVER () AS highest_marks
+FROM students;
+```
+ 
+## 31.8 Running Total
+ 
+A frame clause controls which rows are included in the calculation.
+ 
+```sql
+SELECT
+    name,
+    marks,
+    SUM(marks) OVER (
+        ORDER BY marks DESC, name
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS running_total
+FROM students;
+```
+ 
+## 31.9 FIRST_VALUE() and LAST_VALUE()
+ 
+Return the first or last value in the window frame.
+ 
+```sql
+SELECT
+    name,
+    marks,
+    FIRST_VALUE(name) OVER (
+        ORDER BY marks DESC, name
+    ) AS topper,
+    LAST_VALUE(name) OVER (
+        ORDER BY marks DESC, name
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS lowest_scorer
+FROM students;
+```
+ 
+With `ORDER BY`, the default frame ends at the current row (including its ties), so `LAST_VALUE()` usually needs the full frame shown above.
+ 
+## 31.10 Filtering on Window Results
+ 
+Window functions cannot be used directly in `WHERE`. Use a subquery or a CTE. This query returns the top scorer(s) in each class.
+ 
+```sql
+WITH ranked AS (
+    SELECT
+        name,
+        class,
+        marks,
+        DENSE_RANK() OVER (
+            PARTITION BY class
+            ORDER BY marks DESC
+        ) AS rnk
+    FROM students
+)
+SELECT name, class, marks
+FROM ranked
+WHERE rnk = 1;
+```
+ 
+## Summary
+ 
+| Function | Purpose |
+|----------|---------|
+| `ROW_NUMBER()` | Unique sequential number |
+| `RANK()` | Rank with gaps after ties |
+| `DENSE_RANK()` | Rank without gaps |
+| `NTILE(n)` | Split rows into `n` buckets |
+| `LAG()` / `LEAD()` | Access previous or next row |
+| `FIRST_VALUE()` / `LAST_VALUE()` | First or last value in the frame |
+| `SUM()`, `AVG()`, etc. with `OVER()` | Totals and averages without collapsing rows |
+ 
