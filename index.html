@@ -694,6 +694,54 @@
     let allNotes = [];
     
     
+// ======================================
+// DARK / LIGHT MODE
+// ======================================
+
+const themeToggle = document.getElementById("themeToggle");
+
+function applyTheme(theme) {
+
+    document.documentElement.setAttribute("data-theme", theme);
+
+    const isDark = theme === "dark";
+
+    themeToggle.textContent = isDark ? "☀" : "☾";
+
+    themeToggle.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+
+    themeToggle.title = isDark ? "Light mode" : "Dark mode";
+
+    document.querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", isDark ? "#161617" : "#ffffff");
+
+    localStorage.setItem("notes-theme", theme);
+}
+
+function toggleTheme() {
+
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme");
+
+    applyTheme(currentTheme === "dark" ? "light" : "dark");
+
+}
+
+// First visit: respect device preference.
+// Returning visit: use saved preference.
+
+const savedTheme = localStorage.getItem("notes-theme");
+
+const initialTheme = savedTheme ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light");
+
+applyTheme(initialTheme);
+
     // ======================================
     // LOAD NOTES
     // ======================================
